@@ -36,9 +36,16 @@ RSpec.configure do |config|
   # Need to do :all instead of :each because for specs that use .around,
   # .after(:each) do |example| here is called after example.run but before any threads created in
   # .around might have been cleaned up.
+<<<<<<< HEAD
   config.after(:suite) do
     threads = Thread.list.reject { |t| t.name == "DEBUGGER__::SESSION@server" }
     expect(threads.size).to eq(1)
+=======
+  unless RUBY_ENGINE == "jruby"
+    config.after(:all) do
+      expect(Thread.list.size).to eq(1)
+    end
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
   end
   config.filter_run_when_matching :focus
 

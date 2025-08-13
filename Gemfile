@@ -22,6 +22,15 @@ end
 
 group :development, :test, :ci do
   gem "rspec"
+<<<<<<< HEAD
+=======
+
+  platforms :mri do
+    gem "byebug"
+    gem "pry-byebug"
+    gem "ruby-prof"
+  end
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
 end
 
 group :development, :test do

@@ -11,13 +11,20 @@ GEM
   specs:
     ast (2.4.3)
     base64 (0.3.0)
+<<<<<<< HEAD
     byebug (13.0.0)
       reline (>= 0.6.0)
+=======
+    bigdecimal (3.2.2)
+    bigdecimal (3.2.2-java)
+    byebug (12.0.0)
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
     coderay (1.1.3)
     debug (1.13.3)
       irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
+<<<<<<< HEAD
     erb (6.1.0)
     ffi (1.17.4)
     ffi (1.17.4-aarch64-linux-gnu)
@@ -33,6 +40,13 @@ GEM
     foobara-crud-driver-spec-helpers (1.1.2)
       base64
       foobara (>= 0.2.0, < 2.0.0)
+=======
+    docile (1.4.1)
+    ffi (1.17.2-java)
+    ffi (1.17.2-x86_64-linux-gnu)
+    foobara-crud-driver-spec-helpers (1.0.1)
+      foobara (~> 0.0.94)
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
     foobara-lru-cache (1.0.0)
     foobara-rubocop-rules (1.1.1)
       rubocop
@@ -58,6 +72,7 @@ GEM
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
     inheritable-thread-vars (0.0.3)
+<<<<<<< HEAD
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -66,6 +81,13 @@ GEM
       reline (>= 0.4.2)
     json (3.3.2)
     language_server-protocol (3.17.0.6)
+=======
+    io-console (0.8.1)
+    io-console (0.8.1-java)
+    json (2.13.2)
+    json (2.13.2-java)
+    language_server-protocol (3.17.0.5)
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
     lint_roller (1.1.0)
     listen (3.10.1)
       logger
@@ -98,16 +120,28 @@ GEM
     pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
+<<<<<<< HEAD
       reline (>= 0.6.0)
     pry-byebug (3.12.0)
       byebug (~> 13.0)
       pry (>= 0.13, < 0.17)
+=======
+    pry (0.15.2-java)
+      coderay (~> 1.1)
+      method_source (~> 1.0)
+      spoon (~> 0.0)
+    pry-byebug (3.11.0)
+      byebug (~> 12.0)
+      pry (>= 0.13, < 0.16)
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
     racc (1.8.1)
+    racc (1.8.1-java)
     rainbow (3.1.1)
     rake (13.4.2)
     rb-fsevent (0.11.2)
     rb-inotify (0.11.1)
       ffi (~> 1.0)
+<<<<<<< HEAD
     rbs (4.3.0)
       logger
       prism (>= 1.6.0)
@@ -121,6 +155,12 @@ GEM
     reline (0.8.0)
       io-console (~> 0.9)
     rspec (3.13.2)
+=======
+    regexp_parser (2.11.2)
+    reline (0.6.2)
+      io-console (~> 0.5)
+    rspec (3.13.1)
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
       rspec-mocks (~> 3.13.0)
@@ -163,6 +203,7 @@ GEM
       ostruct
     ruby-progressbar (1.13.0)
     shellany (0.0.1)
+<<<<<<< HEAD
     simplecov (1.3.3)
     thor (1.5.0)
     tsort (0.2.0)
@@ -185,6 +226,27 @@ PLATFORMS
 
 DEPENDENCIES
   debug
+=======
+    simplecov (0.22.0)
+      docile (~> 1.1)
+      simplecov-html (~> 0.11)
+      simplecov_json_formatter (~> 0.1)
+    simplecov-html (0.13.2)
+    simplecov_json_formatter (0.1.4)
+    spoon (0.0.6)
+      ffi
+    thor (1.4.0)
+    unicode-display_width (3.1.4)
+      unicode-emoji (~> 4.0, >= 4.0.4)
+    unicode-emoji (4.0.4)
+
+PLATFORMS
+  universal-java-24
+  x86_64-linux
+
+DEPENDENCIES
+  byebug
+>>>>>>> 6043ab58 (Get test suite and Rubocop green with jruby to try it out)
   foobara!
   foobara-crud-driver-spec-helpers (< 2.0.0)
   foobara-rubocop-rules (>= 1.0.0)
