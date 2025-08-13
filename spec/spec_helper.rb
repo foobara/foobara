@@ -10,6 +10,13 @@ elsif ENV["SKIP_PRY"] != "true" && ENV["CI"] != "true"
   require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
 end
 
+<<<<<<< HEAD
+=======
+require "pry"
+unless RUBY_ENGINE == "jruby"
+  require "pry-byebug"
+end
+>>>>>>> 2ec3bd78 (Add support for jruby)
 require "rspec/its"
 require "simplecov"
 
