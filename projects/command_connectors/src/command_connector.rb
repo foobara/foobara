@@ -659,10 +659,10 @@ module Foobara
          !command_class.builtin?
         unless command.allowed_rule
           raise NoAllowedRuleGivenError,
-                "Must connect #{command.full_command_name} with an `allowed_if:` " \
-                "because `requires_allowed_rule` is true. You can use `allow_if: :always` if want to always allow " \
-                "this command to be ran or you can also use `requires_allowed_rule: false` " \
-                "when creating the connector if you don't want to enforce allowed_if: for all connected commands."
+                "Must connect #{command.full_command_name} with an `allow_if:` " \
+                "because `requires_allowed_rule` is true. You can use `allow_if: :always` if you want to always " \
+                "allow this command to be run or you can also use `requires_allowed_rule: false` " \
+                "when creating the connector if you don't want to enforce allow_if: for all connected commands."
         end
       end
 

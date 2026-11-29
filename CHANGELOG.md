@@ -1,3 +1,8 @@
+# [0.8.1] - 2026-11-29
+
+- Fix a bug where SomeModel.new wouldn't apply default attributes
+- Improve error message when a foobara type doesn't exist because it hasn't been loaded yet
+
 # [0.8.0] - 2026-11-17
 
 - Eliminate dependency on the bigdecimal gem and relocate it to foobara-big-decimal-type

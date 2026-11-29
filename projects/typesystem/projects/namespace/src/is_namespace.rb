@@ -307,7 +307,7 @@ module Foobara
 
         unless object
           # simplecov:disable
-          raise NotFoundError, "Could not find #{name}"
+          raise NotFoundError, name
           # simplecov:enable
         end
 
