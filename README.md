@@ -1,5 +1,8 @@
-Foobara is a software framework that is command-centric and discoverable.
+The command-centric and discoverable software framework!
 
+[![Gem Version](https://img.shields.io/gem/v/foobara?logo=rubygems)](https://rubygems.org/gems/foobara)
+[![CI](https://github.com/foobara/foobara/actions/workflows/ci.yml/badge.svg)](https://github.com/foobara/foobara/actions/workflows/ci.yml)
+[![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/dDpdFAeCHB)
 [![Ruby Users Forum](https://img.shields.io/discourse/topics?server=https%3A%2F%2Fwww.rubyforum.org&style=flat&logo=discourse&label=Ruby%20Users%20Forum)](https://www.rubyforum.org/tag/foobara)
 
 Domain operations are
