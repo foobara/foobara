@@ -111,6 +111,10 @@ module Foobara
                                         map
                                       end
 
+            if inputs_type.nil?
+              register_possible_input_errors
+            end
+
             @error_context_type_map
           end
 

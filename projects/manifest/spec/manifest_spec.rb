@@ -392,6 +392,6 @@ RSpec.describe Foobara::Manifest do
     expect(org.organization_name).to eq("SomeOrg")
 
     command = manifest.command_by_name("CommandWithNoPossibleErrors")
-    expect(command.possible_errors).to eq({})
+    expect(command.possible_errors.keys).to contain_exactly("data.cannot_cast", "data.unexpected_attributes")
   end
 end

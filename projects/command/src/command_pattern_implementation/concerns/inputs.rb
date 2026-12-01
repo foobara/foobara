@@ -32,12 +32,20 @@ module Foobara
         end
 
         def cast_and_validate_inputs
-          if inputs_type.nil? && (raw_inputs.nil? || raw_inputs.empty?)
-            @inputs = {}
-            return
+          check_against_type = inputs_type
+
+          unless check_against_type
+            if raw_inputs.nil? || raw_inputs.empty?
+              @inputs = {}
+              return
+            else
+              # Just make an empty attributes type to get a more-helpful error
+              # rubocop:disable-next Lint/EmptyBlock
+              check_against_type = GlobalDomain.foobara_type_from_declaration {}
+            end
           end
 
-          outcome = inputs_type.runner(raw_inputs).process_value
+          outcome = check_against_type.runner(raw_inputs).process_value
 
           if outcome.success?
             @inputs = outcome.result

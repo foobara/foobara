@@ -32,10 +32,25 @@ module Foobara
             unexpected_attributes = attributes_hash.keys - allowed_attributes
 
             unless unexpected_attributes.empty?
+              message1 = if unexpected_attributes.size == 1
+                           "Unexpected attribute #{unexpected_attributes.first.inspect}."
+                         else
+                           "Unexpected attributes #{unexpected_attributes}."
+                         end
+
+              message2 = case allowed_attributes.size
+                         when 0
+                           "But no attributes were expected."
+                         when 1
+                           "Expected only #{allowed_attributes.first.inspect}."
+                         else
+                           "Expected only #{allowed_attributes}."
+                         end
+
               return Outcome.error(
                 build_error(
                   attributes_hash,
-                  message: "Unexpected attributes #{unexpected_attributes}. Expected only #{allowed_attributes}",
+                  message: "#{message1} #{message2}",
                   context: {
                     unexpected_attributes:,
                     allowed_attributes:

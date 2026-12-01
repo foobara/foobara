@@ -75,7 +75,6 @@ as a service-objects layer and leverage the integration features of Foobara when
 * [Additional learning materials/Documentation](#additional-learning-materialsdocumentation)
 * [Help](#help)
 * [Contributing](#contributing)
-  * [Developing locally](#developing-locally)
   * [Monorepo Structure](#monorepo-structure)
 * [Licensing](#licensing)
 <!-- TOC -->

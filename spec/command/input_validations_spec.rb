@@ -2,14 +2,10 @@ RSpec.describe Foobara::Command do
   context "with simple command" do
     let(:command_class) {
       stub_class(:CalculateExponent, described_class) do
-        inputs(
-          type: :attributes,
-          element_type_declarations: {
-            exponent: { type: :integer, max: 10, min: 1 },
-            base: { type: :integer }
-          },
-          required: :exponent
-        )
+        inputs do
+          exponent :integer, :required, max: 10, min: 1
+          base :integer
+        end
 
         attr_accessor :exponential
 
@@ -37,6 +33,7 @@ RSpec.describe Foobara::Command do
     let(:outcome) { command.run }
     let(:result) { outcome.result }
     let(:errors) { outcome.errors }
+    let(:errors_hash) { outcome.errors_hash }
     let(:error) { errors.first }
 
     describe ".run!" do
@@ -114,6 +111,24 @@ RSpec.describe Foobara::Command do
             Foobara::Types::Type::Concerns::SupportedProcessorRegistration::MissingProcessorError,
             /\bnot_valid\b/
           )
+        end
+      end
+
+      context "when command has no inputs" do
+        let(:command_class) do
+          stub_class(:HelloWorld, described_class) do
+            def execute = hello_world
+            def hello_world = "Hello, World!"
+          end
+        end
+
+        let(:command) { command_class.new(inputs) }
+        let(:inputs) { { foo: 100 } }
+
+        context "when passing unexpected inputs" do
+          it "results in an error" do
+            expect(errors_hash.keys).to eq(["data.unexpected_attributes"])
+          end
         end
       end
     end

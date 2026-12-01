@@ -487,4 +487,39 @@ RSpec.describe Foobara::BuiltinTypes::Attributes do
       expect(type.process_value!(h)).to eq(a: 1, b: "2")
     end
   end
+
+  context "when there's unexpected attributes" do
+    let(:type) do
+      Foobara::GlobalDomain.foobara_type_from_declaration { foo :integer }
+    end
+
+    describe "#process_value" do
+      context "when passing 1 unexpected attribute" do
+        it "gives an error" do
+          outcome = type.process_value(foo: 100, bar: 1000)
+          expect(outcome).to_not be_success
+          expect(outcome.errors_hash.keys).to eq(["data.unexpected_attributes"])
+        end
+      end
+    end
+
+    context "when it's empty attributes" do
+      let(:type) do
+        Foobara::GlobalDomain.foobara_type_from_declaration(
+          type: :attributes,
+          element_type_declarations: {}
+        )
+      end
+
+      describe "#process_value" do
+        context "when passing 1 unexpected attribute" do
+          it "gives an error" do
+            outcome = type.process_value(foo: 100, bar: 1000)
+            expect(outcome).to_not be_success
+            expect(outcome.errors_hash.keys).to eq(["data.unexpected_attributes"])
+          end
+        end
+      end
+    end
+  end
 end

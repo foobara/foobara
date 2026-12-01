@@ -57,8 +57,11 @@ module Foobara
           private
 
           def register_possible_input_errors
-            # TODO: let's derive these at runtime and memoize...
-            inputs_type.possible_errors.each do |possible_error|
+            # TODO: memoize this empty-attributes type somewhere
+            # rubocop:disable-next Lint/EmptyBlock
+            type = inputs_type || GlobalDomain.foobara_type_from_declaration {}
+
+            type.possible_errors.each do |possible_error|
               register_possible_error_class(possible_error)
             end
           end
