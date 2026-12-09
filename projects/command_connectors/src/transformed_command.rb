@@ -666,11 +666,8 @@ module Foobara
 
     def run
       apply_allowed_rule
-      apply_pre_commit_transformers
       set_inputs
       run_command
-      # this gives us primary keys
-      flush_transactions
       transform_outcome
 
       outcome
@@ -878,16 +875,6 @@ module Foobara
       end
     end
 
-    def apply_pre_commit_transformers
-      if pre_commit_transformer
-        command.before_commit_transaction do |**|
-          if pre_commit_transformer.applicable?(self)
-            pre_commit_transformer.process_value!(self)
-          end
-        end
-      end
-    end
-
     def set_inputs
       if self.class.inputs_type
         command.after_cast_and_validate_inputs do |**|
@@ -916,10 +903,6 @@ module Foobara
       else
         transform_errors
       end
-    end
-
-    def flush_transactions
-      request.opened_transactions&.reverse&.each(&:flush!)
     end
   end
 end

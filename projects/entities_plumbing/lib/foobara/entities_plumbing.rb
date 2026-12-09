@@ -72,6 +72,9 @@ module Foobara
         Util.require_directory("#{project_path}/src/extensions/command_connector")
         Util.require_directory("#{project_path}/src/serializers")
         Util.require_directory("#{project_path}/src/transformers")
+        Util.require_pattern("#{project_path}/src/transformed_command_extension.rb")
+
+        TransformedCommand.prepend TransformedCommandExtension
       end
     end
 
@@ -80,6 +83,8 @@ module Foobara
 
   project_path = "#{__dir__}/../.."
 
+  # We don't know if the command_connectors is loaded or not but we have extension files
+  # in this project that can only be required if the command_connectors project is loaded
   Foobara.project("entities_plumbing",
                   project_path:,
                   eager_load_src: false)

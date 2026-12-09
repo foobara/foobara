@@ -23,6 +23,7 @@ module Foobara
   require "foobara/model_attribute_helpers"
   require "foobara/model_plumbing"
 
+  # TODO: Don't require this!
   require "foobara/entities_plumbing"
   # Shouldn't this be optional? Maybe use autoload feature somehow?
   require "foobara/in_memory_crud_driver"
