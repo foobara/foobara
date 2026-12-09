@@ -12,6 +12,19 @@ module Foobara
           end
         end
       end
+
+      def build_and_run_command(request)
+        request.open_transaction
+        request.use_transaction do
+          super
+        end
+      ensure
+        if (request.response || request).outcome&.success?
+          request.commit_transaction_if_open
+        else
+          request.rollback_transaction
+        end
+      end
     end
   end
 end

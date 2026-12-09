@@ -615,36 +615,28 @@ module Foobara
 
       return build_response(request) unless command_class
 
-      begin
-        request.open_transaction
-        request.use_transaction do
-          request.authenticate
-          request.mutate_request
+      build_and_run_command(request)
+      build_response(request)
+    end
 
-          inputs = request_to_command_inputs(request)
-          request.inputs = inputs
-          command = build_command_instance(request)
-          request.command = command
+    def build_and_run_command(request)
+      request.authenticate
+      request.mutate_request
 
-          unless request.error
-            if command
-              run_command(request)
-              # simplecov:disable
-            else
-              raise "No command returned from #request_to_command"
-              # simplecov:enable
-            end
-          end
-        end
-      ensure
-        if (request.response || request).outcome&.success?
-          request.commit_transaction_if_open
+      inputs = request_to_command_inputs(request)
+      request.inputs = inputs
+      command = build_command_instance(request)
+      request.command = command
+
+      unless request.error
+        if command
+          run_command(request)
+          # simplecov:disable
         else
-          request.rollback_transaction
+          raise "No command returned from #request_to_command"
+          # simplecov:enable
         end
       end
-
-      build_response(request)
     end
 
     def run_command(request)

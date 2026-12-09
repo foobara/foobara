@@ -58,9 +58,10 @@ module Foobara
       end
 
       def install_command_connector_extensions
-        CommandConnector.singleton_class.prepend(
-          Foobara::EntitiesPlumbing::CommandConnectorsExtension::ClassMethods
-        )
+        class << CommandConnector
+          prepend CommandConnectorsExtension::ClassMethods
+        end
+        CommandConnector.prepend CommandConnectorsExtension
 
         CommandConnector::Authenticator.include CommandConnector::AuthenticatorMethods
         CommandConnector::Request.include NestedTransactionable
