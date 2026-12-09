@@ -43,9 +43,7 @@ module Foobara
           state_machine.fail!
 
           @outcome = Outcome.errors(error_collection)
-        rescue => e
-          @exception = e
-          rollback_transaction
+        rescue
           state_machine.error!
           raise
         end
