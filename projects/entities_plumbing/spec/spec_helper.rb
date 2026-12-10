@@ -13,6 +13,9 @@ end
 require "rspec/its"
 require "simplecov"
 
+require "foobara/spec_helpers/all"
+Dir["#{__dir__}/support/**/*.rb"].each { |f| require f }
+
 SimpleCov.root "#{__dir__}/../../../"
 SimpleCov.command_name "entities_plumbing"
 SimpleCov.coverage_dir "coverage/entities_plumbing"
@@ -51,6 +54,3 @@ RSpec.configure do |config|
 
   # config.raise_errors_for_deprecations!
 end
-
-require "foobara/spec_helpers/all"
-Dir["#{__dir__}/support/**/*.rb"].each { |f| require f }

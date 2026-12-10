@@ -112,7 +112,7 @@ task "suite:all:parallel" do
 
     def run_task(task, kill_if_fails: true)
       task_thread = Thread.new do
-        PTY.spawn(task) do |stdouterr, stdin, pid|
+        PTY.spawn({ "MONOREPO_PATH" => __dir__ }, task) do |stdouterr, stdin, pid|
           stdin.close
 
           writing_thread = write_async(stdouterr, task:)
