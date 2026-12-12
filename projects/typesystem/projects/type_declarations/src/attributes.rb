@@ -2,6 +2,11 @@ module Foobara
   module TypeDeclarations
     module Attributes
       class << self
+        # rubocop:disable-next Lint/EmptyBlock
+        def empty_attributes_type
+          GlobalDomain.foobara_type_from_declaration {}
+        end
+
         def merge(*type_declarations)
           element_type_declarations = {}
           required = []
