@@ -44,7 +44,12 @@ module Foobara
 
           @outcome = Outcome.errors(error_collection)
         rescue
-          state_machine.error!
+          unless state_machine.in_terminal_state?
+            # This typically shouldn't be in a terminal state but could be
+            # if an on_* command/handler explodes
+            state_machine.error!
+          end
+
           raise
         end
 
@@ -99,9 +104,12 @@ module Foobara
           else
             transition = transition_or_transitions
 
-            state_machine.perform_transition!(transition) do
-              result = __send__(transition)
-              halt! if has_errors?
+            # this normally should not be in a terminal state but can be if a on_* callback explodes
+            unless state_machine.in_terminal_state?
+              state_machine.perform_transition!(transition) do
+                result = __send__(transition)
+                halt! if has_errors?
+              end
             end
           end
 

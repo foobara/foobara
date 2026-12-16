@@ -1,3 +1,8 @@
+# [0.8.2] - 2026-12-17
+
+- Implement on_* callback convenience methods
+- Give a better error when sending unexpected inputs to a command that takes no inputs
+
 # [0.8.1] - 2026-11-29
 
 - Fix a bug where SomeModel.new wouldn't apply default attributes
