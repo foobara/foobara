@@ -50,7 +50,7 @@ module Foobara
                 end
 
                 send "after_#{transition}" do |command:, **|
-                  on_command_inputs = command.inputs.slice(*allowed)
+                  on_command_inputs = command.inputs.slice(*expected)
                   on_command_class.run!(on_command_inputs)
                 end
               else
@@ -97,7 +97,6 @@ module Foobara
         Foobara::Command::StateMachine.transitions.each do |transition|
           [self, ClassMethods].each do |target|
             [:before, :after].each do |type|
-              puts "defining #{type}_#{transition} on #{target}"
               target.define_method "#{type}_#{transition}" do |&block|
                 state_machine_callback_registry.register_callback(
                   type, transition:

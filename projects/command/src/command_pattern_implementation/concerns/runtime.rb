@@ -44,7 +44,12 @@ module Foobara
 
           @outcome = Outcome.errors(error_collection)
         rescue
-          state_machine.error!
+          unless state_machine.in_terminal_state?
+            # This typically shouldn't be in a terminal state but could be
+            # if an on_* command/handler explodes
+            state_machine.error!
+          end
+
           raise
         end
 

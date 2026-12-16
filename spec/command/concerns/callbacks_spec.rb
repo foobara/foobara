@@ -200,9 +200,12 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
     let(:command_class) do
       stub_class(:Divide, Foobara::Command) do
         @on_callback_data = []
-        attr_reader :on_callback_data
 
-        def self.called(with) = @on_callback_data << with
+        class << self
+          attr_reader :on_callback_data
+
+          def called(with) = @on_callback_data << with
+        end
 
         inputs do
           dividend :integer, :required
@@ -249,7 +252,7 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
         context "when successful" do
           it "calls the on command", :focus do
             expect(outcome).to be_success
-            expect(Divide.on_callback_data).to eq([dividend, divisor])
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
           end
         end
       end
