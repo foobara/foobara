@@ -250,7 +250,22 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
         before { command_class.on_succeed on_command }
 
         context "when successful" do
-          it "calls the on command", :focus do
+          it "calls the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+
+      context "with a block" do
+        before do
+          command_class.on_succeed do
+            Divide.called([dividend, divisor])
+          end
+        end
+
+        context "when successful" do
+          it "calls the on command" do
             expect(outcome).to be_success
             expect(Divide.on_callback_data).to eq([[dividend, divisor]])
           end
