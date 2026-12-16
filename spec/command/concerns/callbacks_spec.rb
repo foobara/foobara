@@ -1,7 +1,5 @@
 RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
-  after do
-    Foobara.reset_alls
-  end
+  after { Foobara.reset_alls }
 
   context "with simple command" do
     let(:command_class) {
@@ -193,6 +191,66 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
           expect(from).to eq(:loaded_records)
           expect(transition).to eq(:validate_records)
           expect(to).to eq(:validated_records)
+        end
+      end
+    end
+  end
+
+  describe "#/.on_* callbacks" do
+    let(:command_class) do
+      stub_class(:Divide, Foobara::Command) do
+        @on_callback_data = []
+        attr_reader :on_callback_data
+
+        def self.called(with) = @on_callback_data << with
+
+        inputs do
+          dividend :integer, :required
+          divisor :integer, :required
+          explode :boolean, default: false
+        end
+
+        possible_input_error :divisor, :divide_by_zero
+
+        def execute
+          explode! if explode?
+          compute
+        end
+
+        def validate
+          add_input_error(:divisor, :divide_by_zero) if divisor.zero?
+        end
+
+        def compute = dividend / divisor
+        def explode? = explode
+        def explode! = raise "kaboom!!"
+      end
+    end
+
+    let(:on_command) do
+      stub_class(:RecordCall, Foobara::Command) do
+        inputs { dividend :integer, :required; divisor :integer, :required }
+
+        def execute = record_it
+        def record_it = Divide.called([dividend, divisor])
+      end
+    end
+
+    let(:command) { command_class.new(dividend:, divisor:, explode:) }
+    let(:outcome) { command.run }
+    let(:dividend) { 20 }
+    let(:divisor) { 5 }
+    let(:explode) { false }
+
+    describe ".on_succeed" do
+      context "with a command" do
+        before { command_class.on_succeed on_command }
+
+        context "when successful" do
+          it "calls the on command", :focus do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([dividend, divisor])
+          end
         end
       end
     end

@@ -11,6 +11,7 @@ module Foobara
         )
 
         CommandPatternImplementation.install_state_machine_callback_methods
+        CommandPatternImplementation.install_on_callbacks
       end
     end
   end

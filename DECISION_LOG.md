@@ -47,6 +47,10 @@ This document is intended to document the rationale behind certain key decisions
   * [Conclusion](#conclusion)
 <!-- TOC -->
 
+# 2026-12-15
+
+A transaction should only be opened by commands, not outside of commands
+
 # 2025-11-10 Break this monorepo into 3 smaller monorepos and make entities/persistence monorepo optional
 
 ## Problem

@@ -36,6 +36,31 @@ module Foobara
     end
 
     class << self
+      def install_on_callbacks
+        [self, ClassMethods].each do |target|
+          [:fail, :error, :succeed, :fail_or_error].each do |transition|
+            target.define_method "on_#{transition}" do |on_command_class = nil, &block|
+              if on_command_class
+                allowed = (target == ClassMethods ? self : self.class).inputs_type.element_types.keys
+                expected = on_command_class.inputs_type.element_types.keys
+                not_allowed = expected - allowed
+
+                if not_allowed.any?
+                  raise "on_* callback command input mismatch: #{not_allowed} is not in #{allowed}"
+                end
+
+                send "after_#{transition}" do |command:, **|
+                  on_command_inputs = command.inputs.slice(*allowed)
+                  on_command_class.run!(on_command_inputs)
+                end
+              else
+                send("after_#{transition}") { |command:, **| command.instance_exec(&block) }
+              end
+            end
+          end
+        end
+      end
+
       def install_state_machine_callback_methods
         [self, ClassMethods].each do |target|
           [:before, :after].each do |type|
@@ -72,6 +97,7 @@ module Foobara
         Foobara::Command::StateMachine.transitions.each do |transition|
           [self, ClassMethods].each do |target|
             [:before, :after].each do |type|
+              puts "defining #{type}_#{transition} on #{target}"
               target.define_method "#{type}_#{transition}" do |&block|
                 state_machine_callback_registry.register_callback(
                   type, transition:
@@ -87,6 +113,15 @@ module Foobara
               ) do |state_machine:, **args, &do_transition_block|
                 block.call(command: state_machine.owner, **args, &do_transition_block)
               end
+            end
+          end
+        end
+
+        [self, ClassMethods].each do |target|
+          [:before, :after, :around].each do |type|
+            target.define_method("#{type}_fail_or_error") do |&block|
+              send("#{type}_fail", &block)
+              send("#{type}_error", &block)
             end
           end
         end
