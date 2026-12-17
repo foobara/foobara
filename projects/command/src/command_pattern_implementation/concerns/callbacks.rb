@@ -4,6 +4,8 @@ module Foobara
   module CommandPatternImplementation
     module Concerns
       module Callbacks
+        class OnCommandMismatchError < StandardError; end
+
         include Concern
 
         module ClassMethods
@@ -41,12 +43,17 @@ module Foobara
           [:fail, :error, :succeed, :fail_or_error].each do |transition|
             target.define_method "on_#{transition}" do |on_command_class = nil, &block|
               if on_command_class
-                allowed = (target == ClassMethods ? self : self.class).inputs_type.element_types.keys
+                klass = target == ClassMethods ? self : self.class
+                allowed = klass.inputs_type.element_types.keys
                 expected = on_command_class.inputs_type.element_types.keys
                 not_allowed = expected - allowed
 
                 if not_allowed.any?
-                  raise "on_* callback command input mismatch: #{not_allowed} is not in #{allowed}"
+                  raise Concerns::Callbacks::OnCommandMismatchError,
+                        "on_* callback command input mismatch: " \
+                        "#{not_allowed} is not in #{allowed} " \
+                        "so cannot call #{on_command_class} from #{klass}. " \
+                        "Consider using a block form instead."
                 end
 
                 send "after_#{transition}" do |command:, **|

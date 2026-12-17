@@ -241,6 +241,7 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
 
     let(:command) { command_class.new(dividend:, divisor:, explode:) }
     let(:outcome) { command.run }
+    let(:errors_hash) { outcome.errors_hash }
     let(:dividend) { 20 }
     let(:divisor) { 5 }
     let(:explode) { false }
@@ -267,6 +268,185 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
         context "when successful" do
           it "calls the on command" do
             expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+    end
+
+    describe "#on_succeed" do
+      context "with a command" do
+        before { command.on_succeed on_command }
+
+        context "when successful" do
+          it "calls the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+
+      context "with a block" do
+        before do
+          command.on_succeed { Divide.called([dividend, divisor]) }
+        end
+
+        context "when successful" do
+          it "calls the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+    end
+
+    describe ".on_fail_or_error" do
+      context "with a command" do
+        before { command_class.on_fail_or_error on_command }
+
+        context "when successful" do
+          it "does not call the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([])
+          end
+        end
+
+        context "when failure" do
+          let(:divisor) { 0 }
+
+          it "does call the on command" do
+            expect(outcome).to_not be_success
+            expect(errors_hash.keys).to eq(["data.divisor.divide_by_zero"])
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+
+        context "when error" do
+          let(:explode) { true }
+
+          it "does call the on command" do
+            expect { outcome }.to raise_error("kaboom!!")
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+
+      context "with a block" do
+        before do
+          command_class.on_fail_or_error do
+            Divide.called([dividend, divisor])
+          end
+        end
+
+        context "when successful" do
+          it "does not call the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([])
+          end
+        end
+
+        context "when failure" do
+          let(:divisor) { 0 }
+
+          it "does call the on command" do
+            expect(outcome).to_not be_success
+            expect(errors_hash.keys).to eq(["data.divisor.divide_by_zero"])
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+
+        context "when error" do
+          let(:explode) { true }
+
+          it "does call the on command" do
+            expect { outcome }.to raise_error("kaboom!!")
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+    end
+
+    describe "#on_fail_or_error" do
+      context "with a command" do
+        before { command.on_fail_or_error on_command }
+
+        context "when successful" do
+          it "does not call the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([])
+          end
+        end
+
+        context "when failure" do
+          let(:divisor) { 0 }
+
+          it "does call the on command" do
+            expect(outcome).to_not be_success
+            expect(errors_hash.keys).to eq(["data.divisor.divide_by_zero"])
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+
+        context "when error" do
+          let(:explode) { true }
+
+          it "does call the on command" do
+            expect { outcome }.to raise_error("kaboom!!")
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+      end
+
+      context "with an incompatible on_command" do
+        let(:on_command) do
+          stub_class(:RecordCall, Foobara::Command) do
+            inputs do
+              dividend :integer, :required
+              divisor :integer, :required
+              foo :string, :required
+            end
+
+            def execute = record_it
+            def record_it = Divide.called([dividend, divisor])
+          end
+        end
+
+        it "raises" do
+          expect {
+            command.on_fail_or_error on_command
+          }.to raise_error(described_class::OnCommandMismatchError)
+        end
+      end
+
+      context "with a block" do
+        before do
+          command.on_fail_or_error do
+            Divide.called([dividend, divisor])
+          end
+        end
+
+        context "when successful" do
+          it "does not call the on command" do
+            expect(outcome).to be_success
+            expect(Divide.on_callback_data).to eq([])
+          end
+        end
+
+        context "when failure" do
+          let(:divisor) { 0 }
+
+          it "does call the on command" do
+            expect(outcome).to_not be_success
+            expect(errors_hash.keys).to eq(["data.divisor.divide_by_zero"])
+            expect(Divide.on_callback_data).to eq([[dividend, divisor]])
+          end
+        end
+
+        context "when error" do
+          let(:explode) { true }
+
+          it "does call the on command" do
+            expect { outcome }.to raise_error("kaboom!!")
             expect(Divide.on_callback_data).to eq([[dividend, divisor]])
           end
         end
