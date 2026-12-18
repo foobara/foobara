@@ -10,7 +10,6 @@ module Foobara
                     :inputs_transformers,
                     :result_transformers,
                     :errors_transformers,
-                    :pre_commit_transformers,
                     # Should we have separate success and error serializers so that serializers can be
                     # more reusable?
                     :serializers,
@@ -30,7 +29,6 @@ module Foobara
         inputs_transformers: nil,
         result_transformers: nil,
         errors_transformers: nil,
-        pre_commit_transformers: nil,
         response_mutators: nil,
         request_mutators: nil,
         serializers: nil,
@@ -63,7 +61,6 @@ module Foobara
         self.inputs_transformers = inputs_transformers
         self.result_transformers = result_transformers
         self.errors_transformers = errors_transformers
-        self.pre_commit_transformers = pre_commit_transformers
         self.response_mutators = response_mutators
         self.request_mutators = request_mutators
         self.serializers = serializers

@@ -1,6 +1,8 @@
 module Foobara
   class CommandRegistry
     module ExposedCommandEntities
+      attr_accessor :pre_commit_transformers
+
       def initialize(
         command_class,
         pre_commit_transformers: nil,
@@ -59,12 +61,9 @@ module Foobara
           end
         end
 
-        super(
-          command_class,
-          pre_commit_transformers:,
-          serializers:,
-          **
-        )
+        self.pre_commit_transformers = pre_commit_transformers
+
+        super(command_class, serializers:, **)
       end
     end
   end
