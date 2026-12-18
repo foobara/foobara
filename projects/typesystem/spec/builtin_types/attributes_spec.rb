@@ -505,10 +505,7 @@ RSpec.describe Foobara::BuiltinTypes::Attributes do
 
     context "when it's empty attributes" do
       let(:type) do
-        Foobara::GlobalDomain.foobara_type_from_declaration(
-          type: :attributes,
-          element_type_declarations: {}
-        )
+        Foobara::TypeDeclarations::Attributes.empty_attributes_type
       end
 
       describe "#process_value" do

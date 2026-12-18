@@ -39,9 +39,7 @@ module Foobara
               @inputs = {}
               return
             else
-              # Just make an empty attributes type to get a more-helpful error
-              # rubocop:disable-next Lint/EmptyBlock
-              check_against_type = GlobalDomain.foobara_type_from_declaration {}
+              check_against_type = TypeDeclarations::Attributes.empty_attributes_type
             end
           end
 
