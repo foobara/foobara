@@ -10,7 +10,6 @@ module Foobara
                     :inputs_transformers,
                     :result_transformers,
                     :errors_transformers,
-                    :pre_commit_transformers,
                     # Should we have separate success and error serializers so that serializers can be
                     # more reusable?
                     :serializers,
@@ -30,7 +29,6 @@ module Foobara
         inputs_transformers: nil,
         result_transformers: nil,
         errors_transformers: nil,
-        pre_commit_transformers: nil,
         response_mutators: nil,
         request_mutators: nil,
         serializers: nil,
@@ -63,7 +61,6 @@ module Foobara
         self.inputs_transformers = inputs_transformers
         self.result_transformers = result_transformers
         self.errors_transformers = errors_transformers
-        self.pre_commit_transformers = pre_commit_transformers
         self.response_mutators = response_mutators
         self.request_mutators = request_mutators
         self.serializers = serializers
@@ -102,47 +99,62 @@ module Foobara
       end
 
       def transformed_command_class
-        @transformed_command_class ||= if Util.all_blank_or_false?(
-          [
-            capture_unknown_error,
-            inputs_transformers,
-            result_transformers,
-            errors_transformers,
-            pre_commit_transformers,
-            response_mutators,
-            request_mutators,
-            serializers,
-            allowed_rule,
-            requires_authentication,
-            authentication_optional,
-            authenticator,
-            result_has_sensitive_types?
-          ]
-        ) && scoped_path == command_class.scoped_path
-                                         command_class
+        @transformed_command_class ||= if transformation_required?
+                                         build_transformed_command
                                        else
-                                         Foobara::TransformedCommand.subclass(
-                                           command_class,
-                                           scoped_namespace:,
-                                           full_command_name:,
-                                           command_name:,
-                                           capture_unknown_error:,
-                                           inputs_transformers:,
-                                           result_transformers:,
-                                           errors_transformers:,
-                                           pre_commit_transformers:,
-                                           response_mutators:,
-                                           request_mutators:,
-                                           serializers:,
-                                           allowed_rule:,
-                                           requires_authentication:,
-                                           authentication_optional:,
-                                           authenticator:
-                                         )
+                                         command_class
                                        end
       end
 
       private
+
+      def transformation_required?
+        !Util.all_blank_or_false?(values_requiring_transformation) ||
+          scoped_path != command_class.scoped_path
+      end
+
+      def values_requiring_transformation
+        [
+          capture_unknown_error,
+          inputs_transformers,
+          result_transformers,
+          errors_transformers,
+          response_mutators,
+          request_mutators,
+          serializers,
+          allowed_rule,
+          requires_authentication,
+          authentication_optional,
+          authenticator,
+          result_has_sensitive_types?
+        ]
+      end
+
+      def build_transformed_command
+        Foobara::TransformedCommand.subclass(
+          command_class,
+          **build_transformed_command_opts
+        )
+      end
+
+      def build_transformed_command_opts
+        {
+          scoped_namespace:,
+          full_command_name:,
+          command_name:,
+          capture_unknown_error:,
+          inputs_transformers:,
+          result_transformers:,
+          errors_transformers:,
+          response_mutators:,
+          request_mutators:,
+          serializers:,
+          allowed_rule:,
+          requires_authentication:,
+          authentication_optional:,
+          authenticator:
+        }
+      end
 
       # TODO: what to do if the whole return type is sensitive? return nil?
       def result_has_sensitive_types?

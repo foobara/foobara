@@ -1,6 +1,8 @@
 module Foobara
   class CommandRegistry
     module ExposedCommandEntities
+      attr_accessor :pre_commit_transformers
+
       def initialize(
         command_class,
         pre_commit_transformers: nil,
@@ -59,13 +61,13 @@ module Foobara
           end
         end
 
-        super(
-          command_class,
-          pre_commit_transformers:,
-          serializers:,
-          **
-        )
+        self.pre_commit_transformers = pre_commit_transformers
+
+        super(command_class, serializers:, **)
       end
+
+      def values_requiring_transformation = [*super, pre_commit_transformers]
+      def build_transformed_command_opts = super.merge(pre_commit_transformers:)
     end
   end
 end
