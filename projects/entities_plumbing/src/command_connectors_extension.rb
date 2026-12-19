@@ -13,11 +13,13 @@ module Foobara
         end
       end
 
-      def initialize(default_pre_commit_transformers: nil, **, &)
-        super(**, &)
+      def initialize(default_pre_commit_transformers: nil, **, &block)
+        super(**) do
+          Util.array(default_pre_commit_transformers).each do |pre_commit_transformer|
+            add_default_pre_commit_transformer(pre_commit_transformer)
+          end
 
-        Util.array(default_pre_commit_transformers).each do |pre_commit_transformer|
-          add_default_pre_commit_transformer(pre_commit_transformer)
+          instance_eval(&block) if block
         end
       end
 
