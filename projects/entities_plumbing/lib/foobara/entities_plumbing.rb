@@ -69,6 +69,8 @@ module Foobara
 
         project_path = "#{__dir__}/../.."
 
+        require_relative "#{project_path}/src/extensions/command_registry"
+
         Util.require_directory("#{project_path}/src/extensions/command_connector")
         Util.require_directory("#{project_path}/src/serializers")
         Util.require_directory("#{project_path}/src/transformers")
