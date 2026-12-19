@@ -197,7 +197,6 @@ module Foobara
                    authenticator: nil,
                    capture_unknown_error: nil,
                    default_serializers: nil,
-                   default_pre_commit_transformers: nil,
                    auth_map: nil,
                    current_user: nil,
                    # TODO: let's default this to true
@@ -233,10 +232,6 @@ module Foobara
       if requires_allowed_rule
         self.requires_allowed_rule = requires_allowed_rule
         register_allowed_rule(CommandConnector.always_allowed_rule)
-      end
-
-      Util.array(default_pre_commit_transformers).each do |pre_commit_transformer|
-        add_default_pre_commit_transformer(pre_commit_transformer)
       end
 
       self.class.allowed_rules_to_register.each do |ruleish_args|
@@ -336,10 +331,6 @@ module Foobara
 
     def add_default_errors_transformer(transformer)
       command_registry.add_default_errors_transformer(transformer)
-    end
-
-    def add_default_pre_commit_transformer(transformer)
-      command_registry.add_default_pre_commit_transformer(transformer)
     end
 
     def add_default_serializer(serializer)

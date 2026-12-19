@@ -162,14 +162,6 @@ module Foobara
       default_errors_transformers << transformer
     end
 
-    def default_pre_commit_transformers
-      @default_pre_commit_transformers ||= []
-    end
-
-    def add_default_pre_commit_transformer(transformer)
-      default_pre_commit_transformers << transformer
-    end
-
     def default_serializers
       @default_serializers ||= []
     end
@@ -311,7 +303,6 @@ module Foobara
       inputs_transformers: nil,
       result_transformers: nil,
       errors_transformers: nil,
-      pre_commit_transformers: nil,
       serializers: nil,
       allowed_rule: nil,
       authenticator: nil,
@@ -321,7 +312,6 @@ module Foobara
         inputs_transformers: [*inputs_transformers, *default_inputs_transformers],
         result_transformers: [*result_transformers, *default_result_transformers],
         errors_transformers: [*errors_transformers, *default_errors_transformers],
-        pre_commit_transformers: [*pre_commit_transformers, *default_pre_commit_transformers],
         serializers: [*serializers, *default_serializers],
         allowed_rule: allowed_rule && to_allowed_rule(allowed_rule),
         authenticator: authenticator || self.authenticator

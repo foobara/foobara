@@ -13,6 +13,22 @@ module Foobara
         end
       end
 
+      def initialize(default_pre_commit_transformers: nil, **, &block)
+        # definitely awkward to do it this way... we need to make sure the
+        # precommit transformers are installed before we run the DSL with `command` methods
+        super(**) do
+          Util.array(default_pre_commit_transformers).each do |pre_commit_transformer|
+            add_default_pre_commit_transformer(pre_commit_transformer)
+          end
+
+          instance_eval(&block) if block
+        end
+      end
+
+      def add_default_pre_commit_transformer(transformer)
+        command_registry.add_default_pre_commit_transformer(transformer)
+      end
+
       def build_and_run_command(request)
         request.open_transaction
         request.use_transaction do
