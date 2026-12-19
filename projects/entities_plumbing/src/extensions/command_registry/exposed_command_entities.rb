@@ -65,6 +65,9 @@ module Foobara
 
         super(command_class, serializers:, **)
       end
+
+      def values_requiring_transformation = [*super, pre_commit_transformers]
+      def build_transformed_command_opts = super.merge(pre_commit_transformers:)
     end
   end
 end
