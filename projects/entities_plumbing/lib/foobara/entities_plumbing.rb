@@ -78,6 +78,7 @@ module Foobara
         Util.require_pattern("#{project_path}/src/command_registry_extension.rb")
 
         TransformedCommand.prepend TransformedCommandExtension
+        TransformedCommand.singleton_class.prepend TransformedCommandExtension::ClassMethods
         CommandRegistry.prepend CommandRegistryExtension
       end
     end

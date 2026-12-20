@@ -1,6 +1,52 @@
 module Foobara
   module EntitiesPlumbing
     module TransformedCommandExtension
+      module ClassMethods
+        attr_accessor :pre_commit_transformers
+
+        def subclass(*, pre_commit_transformers:, **)
+          super(*, **).tap do |klass|
+            klass.pre_commit_transformers = Util.array(pre_commit_transformers)
+          end
+        end
+
+        def foobara_manifest
+          pre_commit_transformers = processors_to_manifest_symbols(self.pre_commit_transformers)
+
+          is_nil = pre_commit_transformers.nil?
+          is_empty = (
+            pre_commit_transformers.is_a?(::Hash) || pre_commit_transformers.is_a?(::Array)
+          ) && pre_commit_transformers.empty?
+
+          if is_nil || is_empty
+            super
+          else
+            super.merge(pre_commit_transformers:)
+          end
+        end
+      end
+
+      def pre_commit_transformers
+        self.class.pre_commit_transformers
+      end
+
+      # TODO: memoize
+      def pre_commit_transformer
+        return nil if pre_commit_transformers.empty?
+
+        transformers = self.class.transformers_to_processors(
+          pre_commit_transformers,
+          nil,
+          declaration_data: self
+        )
+
+        if transformers.size == 1
+          transformers[0]
+        else
+          Value::Processor::Pipeline.new(processors: transformers)
+        end
+      end
+
       def transform_outcome
         # this gives us primary keys
         flush_transactions

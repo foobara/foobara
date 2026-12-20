@@ -9,7 +9,6 @@ module Foobara
                     :full_command_name,
                     :capture_unknown_error,
                     :errors_transformers,
-                    :pre_commit_transformers,
                     # TODO: get at least these serializers out of here...
                     :serializers,
                     # TODO: probably should also get these mutators out of here. But where should they live?
@@ -33,7 +32,6 @@ module Foobara
         inputs_transformers:,
         result_transformers:,
         errors_transformers:,
-        pre_commit_transformers:,
         serializers:,
         response_mutators:,
         request_mutators:,
@@ -52,7 +50,6 @@ module Foobara
           klass.inputs_transformers = Util.array(inputs_transformers)
           klass.result_transformers = Util.array(result_transformers)
           klass.errors_transformers = Util.array(errors_transformers)
-          klass.pre_commit_transformers = Util.array(pre_commit_transformers)
           klass.serializers = Util.array(serializers)
           klass.response_mutators = Util.array(response_mutators)
           klass.request_mutators = Util.array(request_mutators)
@@ -360,7 +357,6 @@ module Foobara
         end
         result_transformers = processors_to_manifest_symbols(self.result_transformers)
         errors_transformers = processors_to_manifest_symbols(self.errors_transformers)
-        pre_commit_transformers = processors_to_manifest_symbols(self.pre_commit_transformers)
         serializers = processors_to_manifest_symbols(self.serializers)
         response_mutators = processors_to_manifest_symbols(self.response_mutators)
         request_mutators = processors_to_manifest_symbols(self.request_mutators)
@@ -400,7 +396,6 @@ module Foobara
           inputs_transformers:,
           result_transformers:,
           errors_transformers:,
-          pre_commit_transformers:,
           serializers:,
           response_mutators:,
           request_mutators:,
@@ -412,7 +407,6 @@ module Foobara
 
         # TODO: we should remove all blank valued keys but keeping many for now for stability
         safe_to_remove = [
-          :pre_commit_transformers,
           :response_mutators,
           :request_mutators,
           :capture_unknown_error,
@@ -648,10 +642,6 @@ module Foobara
       self.class.errors_transformers
     end
 
-    def pre_commit_transformers
-      self.class.pre_commit_transformers
-    end
-
     def serializers
       self.class.serializers
     end
@@ -740,23 +730,6 @@ module Foobara
 
       transformers = self.class.transformers_to_processors(errors_transformers, nil, direction: :from,
                                                                                      declaration_data: self)
-
-      if transformers.size == 1
-        transformers[0]
-      else
-        Value::Processor::Pipeline.new(processors: transformers)
-      end
-    end
-
-    # TODO: memoize
-    def pre_commit_transformer
-      return nil if pre_commit_transformers.empty?
-
-      transformers = self.class.transformers_to_processors(
-        pre_commit_transformers,
-        nil,
-        declaration_data: self
-      )
 
       if transformers.size == 1
         transformers[0]
