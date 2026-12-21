@@ -45,7 +45,7 @@ module Foobara
             declaration = foobara_attributes_type.declaration_data
 
             Namespace.use foobara_attributes_type.created_in_namespace do
-              unless includes_primary_key
+              if foobara_has_primary_key? && !includes_primary_key
                 declaration = TypeDeclarations::Attributes.reject(declaration, foobara_primary_key_attribute)
               end
 
