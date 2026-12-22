@@ -1,3 +1,5 @@
+require "foobara/model"
+
 module Foobara
   module ModelPlumbing
     class << self

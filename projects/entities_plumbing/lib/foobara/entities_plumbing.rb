@@ -1,3 +1,5 @@
+require "foobara/model_attribute_helpers"
+
 module Foobara
   module EntitiesPlumbing
     class << self
