@@ -60,6 +60,8 @@ module Foobara
           end
 
           def depends_on(*subcommand_classes)
+            resolve_delayed_depends_on
+
             if subcommand_classes.empty?
               return @depends_on if defined?(@depends_on)
 
@@ -72,6 +74,14 @@ module Foobara
 
               return @depends_on
             end
+
+            subcommand_symbols, subcommand_classes = subcommand_classes.partition do |command|
+              command.is_a?(::Symbol) || command.is_a?(::String)
+            end
+
+            subcommand_symbols.each { delayed_depends_on << it.to_sym }
+
+            return if subcommand_classes.empty?
 
             if subcommand_classes.length == 1
               subcommand_classes = Util.array(subcommand_classes[0])
@@ -91,6 +101,18 @@ module Foobara
 
               register_possible_subcommand_errors(subcommand_class)
             end
+          end
+
+          def delayed_depends_on = @delayed_depends_on ||= Set.new
+
+          def resolve_delayed_depends_on
+            return unless @delayed_depends_on
+
+            delayed_depends_on.each do |command_symbol|
+              depends_on foobara_lookup_command!(command_symbol)
+            end
+
+            @delayed_depends_on = nil
           end
 
           def verify_depends_on!(subcommand_class)
