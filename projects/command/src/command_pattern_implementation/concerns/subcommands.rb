@@ -52,6 +52,8 @@ module Foobara
 
         module ClassMethods
           def depends_on?(subcommand_name)
+            resolve_delayed_depends_on
+
             if subcommand_name.is_a?(Class)
               subcommand_name = subcommand_name.scoped_full_name.to_sym
             end
@@ -61,6 +63,8 @@ module Foobara
 
           def depends_on(*subcommand_classes)
             if subcommand_classes.empty?
+              resolve_delayed_depends_on
+
               return @depends_on if defined?(@depends_on)
 
               # TODO: get Command and DomainMapper out of here!
@@ -72,6 +76,14 @@ module Foobara
 
               return @depends_on
             end
+
+            subcommand_symbols, subcommand_classes = subcommand_classes.partition do |command|
+              command.is_a?(::Symbol) || command.is_a?(::String)
+            end
+
+            subcommand_symbols.each { delayed_depends_on << it.to_sym }
+
+            return if subcommand_classes.empty?
 
             if subcommand_classes.length == 1
               subcommand_classes = Util.array(subcommand_classes[0])
@@ -90,6 +102,20 @@ module Foobara
               depends_on << subcommand_name
 
               register_possible_subcommand_errors(subcommand_class)
+            end
+          end
+
+          def delayed_depends_on = @delayed_depends_on ||= Set.new
+
+          def resolve_delayed_depends_on
+            return unless @delayed_depends_on
+
+            to_resolve = delayed_depends_on
+
+            @delayed_depends_on = nil
+
+            to_resolve.each do |command_symbol|
+              depends_on foobara_lookup_command!(command_symbol)
             end
           end
 

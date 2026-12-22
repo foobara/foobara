@@ -201,7 +201,7 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::DomainMappers do
         mappers = domain_mappers
 
         stub_class("SomeDomain::SomeCommand", Foobara::Command) do
-          depends_on SomeDomain::SomeSubcommand, *mappers
+          depends_on :SomeSubcommand, *mappers
 
           result rtype
 

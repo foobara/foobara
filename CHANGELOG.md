@@ -1,3 +1,7 @@
+# [0.8.3] - 2026-12-22
+
+- Support using symbols for depends_on command names for commands that might not be loaded yet
+
 # [0.8.2] - 2026-12-17
 
 - Implement on_* callback convenience methods
