@@ -14,6 +14,8 @@ module Foobara
           install_command_connector_extensions
           # simplecov:enable
         end
+
+        CommandPatternImplementation.install_state_machine_callback_methods
       end
 
       def new_project_added(new_project)
@@ -88,14 +90,12 @@ module Foobara
 
   project_path = "#{__dir__}/../.."
 
-  # We don't know if the command_connectors is loaded or not but we have extension files
-  # in this project that can only be required if the command_connectors project is loaded
-  Foobara.project("entities_plumbing",
-                  project_path:,
-                  eager_load_src: false)
-
   Util.require_directory("#{project_path}/src/extensions/command_pattern_implementation")
   Util.require_directory("#{project_path}/src/extensions/command_registry")
   Util.require_pattern("#{project_path}/src/extensions/authenticator_methods.rb")
   Util.require_pattern("#{project_path}/src/command_connectors_extension.rb")
+
+  # We don't know if command_connectors is loaded or not but we have extension files
+  # in this project that can only be required if the command_connectors project is loaded
+  Foobara.project("entities_plumbing", project_path:, eager_load_src: false)
 end

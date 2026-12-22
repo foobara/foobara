@@ -25,8 +25,6 @@ end
 
 require "foobara/all"
 require "foobara/command_connectors"
-# TODO: eliminate this require! We should not depend on entities in this project!
-require "foobara/entities_plumbing"
 
 RSpec.configure do |config|
   # Need to do :all instead of :each because for specs that use .around,
