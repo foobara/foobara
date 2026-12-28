@@ -177,7 +177,7 @@ module Foobara
                                      [rest]
                                    end
 
-                 crud_driver = crud_driver_class.new(*crud_args, **opts, table_prefix:)
+                 crud_driver = crud_driver_class.new(*crud_args, **opts.to_h, table_prefix:)
                  EntityBase.new(name, entity_attributes_crud_driver: crud_driver)
                end
 

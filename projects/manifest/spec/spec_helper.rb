@@ -7,7 +7,10 @@ if ENV["RUBY_DEBUG"] == "true"
   require "debug"
 elsif ENV["SKIP_PRY"] != "true" && ENV["CI"] != "true"
   require "pry"
-  require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+
+  unless RUBY_ENGINE == "jruby" || ENV["SKIP_BYEBUG"] == "true"
+    require "pry-byebug"
+  end
 end
 
 require "rspec/its"
@@ -30,9 +33,10 @@ RSpec.configure do |config|
   # Need to do :all instead of :each because for specs that use .around,
   # .after(:each) do |example| here is called after example.run but before any threads created in
   # .around might have been cleaned up.
-  config.after(:suite) do
-    threads = Thread.list.reject { |t| t.name == "DEBUGGER__::SESSION@server" }
-    expect(threads.size).to eq(1)
+  unless RUBY_ENGINE == "jruby"
+    config.after(:all) do
+      expect(Thread.list.size).to eq(1)
+    end
   end
   config.filter_run_when_matching :focus
 

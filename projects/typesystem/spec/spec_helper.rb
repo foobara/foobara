@@ -7,7 +7,10 @@ if ENV["RUBY_DEBUG"] == "true"
   require "debug"
 elsif ENV["SKIP_PRY"] != "true" && ENV["CI"] != "true"
   require "pry"
-  require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+
+  unless RUBY_ENGINE == "jruby" || ENV["SKIP_BYEBUG"] == "true"
+    require "pry-byebug"
+  end
 end
 
 require "rspec/its"

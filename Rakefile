@@ -112,8 +112,15 @@ task "suite:all:parallel" do
 
     def run_task(task, kill_if_fails: true)
       task_thread = Thread.new do
-        PTY.spawn({ "MONOREPO_PATH" => __dir__ }, task) do |stdouterr, stdin, pid|
-          stdin.close
+        PTY.open do |stdouterr, tty|
+          pid = Process.spawn(
+            { "MONOREPO_PATH" => __dir__ },
+            task,
+            in: File::NULL,
+            out: tty,
+            err: tty
+          )
+          tty.close
 
           writing_thread = write_async(stdouterr, task:)
           exit_status = Process::Status.wait(pid)
@@ -155,7 +162,7 @@ task "suite:all:parallel" do
       writing_thread = Thread.new do
         stdio_mutex.synchronize do
           loop do
-            ch = io_out.getc
+            ch = io_out.readpartial(1)
             break unless ch
 
             putc ch
