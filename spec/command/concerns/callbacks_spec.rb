@@ -139,7 +139,7 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
 
       context "when around a specific transition" do
         before do
-          command_class.around_validate_records do |transition:, **_args, &do_it|
+          command_class.around_validate do |transition:, **_args, &do_it|
             do_it.call
 
             called << transition
@@ -149,13 +149,13 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
         it "calls around callback for that transition" do
           expect(outcome).to be_success
 
-          expect(called).to eq([:validate_records])
+          expect(called).to eq([:validate])
         end
       end
 
       context "when error for any transition" do
         before do
-          command_class.define_method :validate_records do
+          command_class.define_method :validate do
             raise "kaboom!"
           end
           command_class.error_any_transition do |error:, command:, state_machine:, from:, to:, transition:|
@@ -188,9 +188,9 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
           expect(state_machine).to be_a(Foobara::StateMachine)
           expect(command).to be_a(Foobara::Command)
 
-          expect(from).to eq(:loaded_records)
-          expect(transition).to eq(:validate_records)
-          expect(to).to eq(:validated_records)
+          expect(from).to eq(:validated_records)
+          expect(transition).to eq(:validate)
+          expect(to).to eq(:validated_execution)
         end
       end
     end
