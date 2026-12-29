@@ -51,6 +51,53 @@ RSpec.describe Foobara::CommandConnector do
   let(:command_connector) { described_class.new }
 
   describe "#foobara_manifest" do
+    describe "when connecting a command twice but with a suffix" do
+      before do
+        command_connector.connect(DomainA::SomeCommand, suffix: "Again")
+      end
+
+      it "registers it again but with the new name" do
+        some_command = command_connector.lookup_command("DomainA::SomeCommand")
+        some_command_again = command_connector.lookup_command("DomainA::SomeCommandAgain")
+
+        expect(some_command.command_class).to eq(DomainA::SomeCommand)
+        expect(some_command_again.command_class).to eq(DomainA::SomeCommand)
+        expect(some_command.command_name).to eq("SomeCommand")
+        expect(some_command_again.command_name).to eq("SomeCommandAgain")
+        expect(some_command_again.command_class.command_name).to eq("SomeCommand")
+
+        manifest = some_command_again.foobara_manifest
+
+        expect(manifest[:scoped_path]).to eq(["SomeCommandAgain"])
+        expect(manifest[:scoped_name]).to eq("SomeCommandAgain")
+        expect(manifest[:scoped_short_name]).to eq("SomeCommandAgain")
+        expect(manifest[:scoped_prefix]).to be_nil
+        expect(manifest[:scoped_full_path]).to eq(["DomainA", "SomeCommandAgain"])
+        expect(manifest[:scoped_full_name]).to eq("DomainA::SomeCommandAgain")
+        expect(manifest[:scoped_category]).to eq(:command)
+        expect(manifest[:reference]).to eq("DomainA::SomeCommandAgain")
+        expect(manifest[:domain]).to eq("DomainA")
+        expect(manifest[:organization]).to eq("global_organization")
+        expect(manifest[:parent]).to eq([:domain, "DomainA"])
+        expect(manifest[:types_depended_on]).to be_an(Array)
+        expect(manifest[:inputs_type]).to be_a(Hash)
+        expect(manifest[:description]).to eq("Some Command Description")
+        expect(manifest[:errors_transformers]).to be_nil
+      end
+
+      it "includes the suffixed commands in the manifest" do
+        manifest = command_connector.foobara_manifest
+
+        domain_manifest = manifest[:domain][:DomainA]
+        commands_list = domain_manifest[:commands]
+
+        expect(commands_list).to eq([
+                                      "DomainA::SomeCommand",
+                                      "DomainA::SomeCommandAgain"
+                                    ])
+      end
+    end
+
     context "when detached" do
       around do |example|
         Foobara::TypeDeclarations.with_manifest_context(detached: true) do
