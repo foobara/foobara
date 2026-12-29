@@ -4,8 +4,6 @@ RSpec.describe Foobara::CommandConnector do
   end
 
   before do
-    Foobara::Persistence.default_crud_driver = Foobara::Persistence::CrudDrivers::InMemory.new
-
     stub_module :DomainA do
       foobara_domain!
     end
@@ -14,33 +12,30 @@ RSpec.describe Foobara::CommandConnector do
       foobara_domain!
     end
 
-    stub_class(:User, Foobara::Entity) do
+    stub_class(:User, Foobara::Model) do
       attributes id: :integer, name: :string
-      primary_key :id
     end
 
-    stub_class("DomainA::User", Foobara::Entity) do
+    stub_class("DomainA::User", Foobara::Model) do
       attributes id: :integer, name: :string
-      primary_key :id
     end
 
-    stub_class("DomainB::User", Foobara::Entity) do
+    stub_class("DomainB::User", Foobara::Model) do
       attributes id: :integer, name: :string
-      primary_key :id
     end
 
     stub_class(:SomeCommand, Foobara::Command) do
-      depends_on_entities(User)
+      result User
     end
 
     stub_class("DomainA::SomeCommand", Foobara::Command) do
       description "Some Command Description"
 
-      depends_on_entities(User, DomainA::User)
+      result [User, DomainA::User]
     end
 
     stub_class("DomainB::SomeCommand", Foobara::Command) do
-      depends_on_entities(User, DomainB::User)
+      result [User, DomainB::User]
     end
 
     command_connector.connect(SomeCommand)
@@ -120,24 +115,6 @@ RSpec.describe Foobara::CommandConnector do
                                     "DomainA::SomeCommand",
                                     "DomainA::SomeCommandAgain"
                                   ])
-    end
-  end
-
-  describe "#foobara_manifest" do
-    context "when detached" do
-      around do |example|
-        Foobara::TypeDeclarations.with_manifest_context(detached: true) do
-          example.run
-        end
-      end
-
-      it "converts entities to detached entities" do
-        manifest = command_connector.foobara_manifest
-
-        declaration_data = manifest[:type][:"DomainA::User"][:declaration_data]
-        expect(declaration_data[:type]).to eq(:detached_entity)
-        expect(declaration_data[:model_base_class]).to eq("Foobara::DetachedEntity")
-      end
     end
   end
 end
