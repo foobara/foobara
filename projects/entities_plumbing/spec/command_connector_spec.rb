@@ -49,14 +49,12 @@ RSpec.describe Foobara::CommandConnector do
   let(:exponent) { 3 }
 
   let(:response) { command_connector.run(full_command_name:, action:, inputs:) }
+  let(:parsed_response) { JSON.parse(response.body) }
 
   let(:action) { "run" }
-  let(:full_command_name) { "ComputeExponent" }
+  let(:full_command_name) { command_class.full_command_name }
   let(:inputs) do
-    {
-      base:,
-      exponent:
-    }
+    { base:, exponent: }
   end
   let(:inputs_transformers) { nil }
   let(:result_transformers) { nil }
@@ -340,6 +338,62 @@ RSpec.describe Foobara::CommandConnector do
         aggregate_entities:,
         atomic_entities:
       )
+    end
+
+    context "when command takes no inputs and returns an entity" do
+      let(:command_class) do
+        stub_class :User, Foobara::Entity do
+          attributes do
+            id :integer
+            username :string, :required
+          end
+          primary_key :id
+        end
+
+        stub_class :CreateUser, Foobara::Command do
+          inputs { username :string, :required }
+          result User
+
+          def execute
+            create_user
+            user
+          end
+
+          attr_accessor :user
+
+          def create_user
+            self.user = User.create(inputs)
+          end
+        end
+
+        stub_class(:FindFirstUser, Foobara::Command) do
+          result :User
+
+          def execute
+            find_first_user
+            user
+          end
+
+          attr_accessor :user
+
+          def find_first_user
+            self.user = User.first
+          end
+        end
+      end
+      let(:inputs) { nil }
+      let(:user_id) { CreateUser.run!(username: "foo").id }
+
+      before do
+        Foobara::Persistence.default_crud_driver = Foobara::Persistence::CrudDrivers::InMemory.new
+
+        user_id
+      end
+
+      it "returns the expected record" do
+        expect(response.status).to be(0)
+        expect(parsed_response).to be(user_id)
+      end
     end
 
     context "with default transformers" do
