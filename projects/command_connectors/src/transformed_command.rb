@@ -810,7 +810,7 @@ module Foobara
       rule = allowed_rule
 
       if rule
-        command.after_load_records do |command:, **|
+        command.send(apply_allowed_rule_after_transition) do |command:, **|
           is_allowed = instance_exec(&rule)
 
           unless is_allowed
@@ -847,6 +847,8 @@ module Foobara
         end
       end
     end
+
+    def apply_allowed_rule_after_transition = :after_cast_and_validate_inputs
 
     def set_inputs
       if self.class.inputs_type

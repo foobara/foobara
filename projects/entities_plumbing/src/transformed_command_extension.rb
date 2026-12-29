@@ -26,6 +26,8 @@ module Foobara
         end
       end
 
+      def apply_allowed_rule_after_transition = :after_load_records
+
       def pre_commit_transformers
         self.class.pre_commit_transformers
       end
