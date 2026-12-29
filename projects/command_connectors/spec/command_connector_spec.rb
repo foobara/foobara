@@ -264,8 +264,6 @@ RSpec.describe Foobara::CommandConnector do
           }
         end
 
-        let(:serializers) { Foobara::CommandConnectors::Serializers::AggregateSerializer }
-
         before do
           command_connector.connect(SomeOrg::SomeDomain::BuildUser, serializers:)
         end
@@ -340,8 +338,6 @@ RSpec.describe Foobara::CommandConnector do
         requires_authentication:,
         authentication_optional:,
         capture_unknown_error:,
-        aggregate_entities:,
-        atomic_entities:,
         suffix:
       )
     end
