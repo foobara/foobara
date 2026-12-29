@@ -98,13 +98,9 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
           it "runs callbacks" do
             expect(called).to eq(
               [
-                :open_transaction,
                 :cast_and_validate_inputs,
-                :load_records,
-                :validate_records,
                 :validate,
                 :run_execute,
-                :commit_transaction,
                 :succeed
               ]
             )
@@ -124,13 +120,9 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
 
           expect(called).to eq(
             [
-              :open_transaction,
               :cast_and_validate_inputs,
-              :load_records,
-              :validate_records,
               :validate,
               :run_execute,
-              :commit_transaction,
               :succeed
             ]
           )
@@ -188,7 +180,7 @@ RSpec.describe Foobara::CommandPatternImplementation::Concerns::Callbacks do
           expect(state_machine).to be_a(Foobara::StateMachine)
           expect(command).to be_a(Foobara::Command)
 
-          expect(from).to eq(:validated_records)
+          expect(from).to eq(:inputs_casted_and_validated)
           expect(transition).to eq(:validate)
           expect(to).to eq(:validated_execution)
         end
