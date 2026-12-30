@@ -21,8 +21,13 @@ RSpec.describe Foobara::WeakObjectSet do
         some_object = nil
         GC.start
 
-        expect(set.size).to eq(0)
-        expect(set).to be_empty
+        unless RUBY_ENGINE == "jruby"
+          # I don't think GC.start isn't guaranteed to kick off either garbage collection or finalization
+          # In JRuby it does not seem to cause these to be garbage collected (or finalized?) upon request.
+          # So skipping if JRuby
+          expect(set.size).to eq(0)
+          expect(set).to be_empty
+        end
       end
     end
 
@@ -48,11 +53,17 @@ RSpec.describe Foobara::WeakObjectSet do
 
         # rubocop:disable-next Lint/UselessAssignment
         some_object = nil
+
         GC.start
 
-        expect(set).to be_empty
-        expect(set.size).to eq(0)
-        expect(set.to_a).to eq([])
+        unless RUBY_ENGINE == "jruby"
+          # I don't think GC.start isn't guaranteed to kick off either garbage collection or finalization
+          # In JRuby it does not seem to cause these to be garbage collected (or finalized?) upon request.
+          # So skipping if JRuby
+          expect(set).to be_empty
+          expect(set.size).to eq(0)
+          expect(set.to_a).to eq([])
+        end
       end
 
       describe "#<<" do

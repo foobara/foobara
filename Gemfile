@@ -25,12 +25,14 @@ group :development, :test, :ci do
 end
 
 group :development, :test do
-  gem "ruby-prof"
-
-  gem "debug"
-
   gem "pry"
-  gem "pry-byebug"
+
+  platforms :mri do
+    gem "byebug"
+    gem "debug"
+    gem "pry-byebug"
+    gem "ruby-prof"
+  end
 end
 
 group :test, :ci do

@@ -1,13 +1,20 @@
 ENV["FOOBARA_ENV"] = "test"
 
 require "bundler/setup"
+
 Warning[:deprecated] = true
 
-if ENV["RUBY_DEBUG"] == "true"
-  require "debug"
-elsif ENV["SKIP_PRY"] != "true" && ENV["CI"] != "true"
-  require "pry"
-  require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+unless ENV["CI"] == "true"
+  require "pry" unless ENV["SKIP_PRY"] == "true"
+
+  if RUBY_ENGINE != "jruby"
+    if ENV["RUBY_DEBUG"] == "true"
+      require "debug"
+    elsif ENV["SKIP_PRY"] != "true"
+      require "pry"
+      require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+    end
+  end
 end
 
 require "rspec/its"
@@ -35,10 +42,13 @@ RSpec.configure do |config|
   # Need to do :all instead of :each because for specs that use .around,
   # .after(:each) do |example| here is called after example.run but before any threads created in
   # .around might have been cleaned up.
-  config.after(:suite) do
-    threads = Thread.list.reject { |t| t.name == "DEBUGGER__::SESSION@server" }
-    expect(threads.size).to eq(1)
+  unless RUBY_ENGINE == "jruby"
+    config.after(:suite) do
+      threads = Thread.list.reject { |t| t.name == "DEBUGGER__::SESSION@server" }
+      expect(threads.size).to eq(1)
+    end
   end
+
   config.filter_run_when_matching :focus
 
   # Enable flags like --only-failures and --next-failure

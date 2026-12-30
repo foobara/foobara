@@ -1,13 +1,20 @@
 ENV["FOOBARA_ENV"] = "test"
 
 require "bundler/setup"
+
 Warning[:deprecated] = true
 
-if ENV["RUBY_DEBUG"] == "true"
-  require "debug"
-elsif ENV["SKIP_PRY"] != "true" && ENV["CI"] != "true"
-  require "pry"
-  require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+unless ENV["CI"] == "true"
+  require "pry" unless ENV["SKIP_PRY"] == "true"
+
+  if RUBY_ENGINE != "jruby"
+    if ENV["RUBY_DEBUG"] == "true"
+      require "debug"
+    elsif ENV["SKIP_PRY"] != "true"
+      require "pry"
+      require "pry-byebug" unless ENV["SKIP_BYEBUG"] == "true"
+    end
+  end
 end
 
 require "rspec/its"
