@@ -5,8 +5,6 @@ module Foobara
 
       class << self
         def new(root_manifest, path)
-          # TODO: can remove this simplecov:disable when persistence is finally not loaded in the test suite
-          # simplecov:disable
           type = super
 
           if self == Type && type.model?
@@ -14,7 +12,6 @@ module Foobara
           else
             type
           end
-          # simplecov:enable
         end
       end
 

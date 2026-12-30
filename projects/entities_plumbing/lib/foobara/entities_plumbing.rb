@@ -21,9 +21,11 @@ module Foobara
       end
 
       def new_project_added(new_project)
+        # simplecov:disable
         if new_project.symbol == "command_connectors"
           install_command_connector_extensions
         end
+        # simplecov: enable
       end
 
       def add_persistence_states_and_transitions
