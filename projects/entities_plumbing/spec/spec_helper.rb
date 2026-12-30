@@ -29,6 +29,7 @@ end
 require "foobara/all"
 require "foobara/command_connectors"
 require "foobara/entities_plumbing"
+require "foobara/in_memory_crud_driver"
 
 RSpec.configure do |config|
   # Need to do :all instead of :each because for specs that use .around,
