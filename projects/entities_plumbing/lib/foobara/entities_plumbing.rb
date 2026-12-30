@@ -98,4 +98,5 @@ module Foobara
   Util.require_directory("#{project_path}/src/extensions/command_registry")
   Util.require_pattern("#{project_path}/src/extensions/authenticator_methods.rb")
   Util.require_pattern("#{project_path}/src/command_connectors_extension.rb")
+  Util.require_directory("#{project_path}/src/extensions/manifest")
 end
