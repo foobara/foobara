@@ -19,14 +19,6 @@ module Foobara
         end
       end
 
-      def detached_entities
-        @detached_entities ||= models.select(&:detached_entity?)
-      end
-
-      def entities
-        @entities ||= detached_entities.select(&:entity?)
-      end
-
       def models
         @models ||= types.select(&:model?).reject(&:builtin?)
       end

@@ -1,37 +1,25 @@
 module Foobara
   module Manifest
-    # TODO: override new to return Entity when it's an entity
     class Type < BaseManifest
       self.category_symbol = :type
 
       class << self
         def new(root_manifest, path)
+          # TODO: can remove this simplecov:disable when persistence is finally not loaded in the test suite
+          # simplecov:disable
           type = super
 
-          if self == Type
-            if type.entity?
-              type = Entity.new(type.root_manifest, type.manifest_path)
-            elsif type.detached_entity?
-              type = DetachedEntity.new(type.root_manifest, type.manifest_path)
-            elsif type.model?
-              type = Model.new(type.root_manifest, type.manifest_path)
-            end
+          if self == Type && type.model?
+            Model.new(type.root_manifest, type.manifest_path)
+          else
+            type
           end
-
-          type
+          # simplecov:enable
         end
       end
 
       def type_manifest
         relevant_manifest
-      end
-
-      def entity?
-        !builtin? && extends_symbol?(:entity)
-      end
-
-      def detached_entity?
-        !builtin? && extends_symbol?(:detached_entity)
       end
 
       def model?

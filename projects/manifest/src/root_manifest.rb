@@ -35,14 +35,6 @@ module Foobara
         end
       end
 
-      def detached_entities
-        organizations.map(&:detached_entities).flatten
-      end
-
-      def entities
-        organizations.map(&:entities).flatten
-      end
-
       def models
         organizations.map(&:models).flatten
       end
@@ -51,22 +43,6 @@ module Foobara
         @errors ||= DataPath.value_at(:error, root_manifest).keys.map do |reference|
           Error.new(root_manifest, [:error, reference])
         end
-      end
-
-      def detached_entity_by_name(name)
-        type = type_by_name(name)
-
-        raise "#{name} is not a detached entity" unless type.detached_entity?
-
-        type
-      end
-
-      def entity_by_name(name)
-        type = type_by_name(name)
-
-        raise "#{name} is not an entity" unless type.entity?
-
-        type
       end
 
       def model_by_name(name)
