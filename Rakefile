@@ -52,7 +52,9 @@ spec_tasks = spec_names.map { |spec_name| "spec:#{spec_name}" }
 depends_on_spec_tasks = ["spec:coverage"]
 non_spec_tasks = [:rubocop]
 
-task default: "suite:all:parallel"
+# TODO: make this work in parallel with jruby
+# task default: "suite:all:parallel"
+task default: "suite:all:serial"
 
 task "suite:all:serial" => [*spec_tasks, *depends_on_spec_tasks, *non_spec_tasks]
 
