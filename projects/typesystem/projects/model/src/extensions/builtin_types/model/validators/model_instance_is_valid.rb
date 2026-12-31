@@ -13,6 +13,8 @@ module Foobara
             end
           end
 
+          def expected_type_symbol = :model
+
           def applicable?(model_instance)
             model_instance && !model_instance.skip_validations
           end
@@ -22,22 +24,35 @@ module Foobara
           end
 
           def possible_errors
-            if parent_declaration_data.is_a?(::Hash)
+            return super if parent_declaration_data == expected_type_symbol
+
+            mutable = if parent_declaration_data.is_a?(::Hash) && parent_declaration_data.key?(:mutable)
+                        parent_declaration_data[:mutable]
+                      else
+                        default_mutable
+                      end
+
+            model_class.possible_errors(mutable:)
+          end
+
+          def default_mutable = true
+
+          def model_class
+            if parent_declaration_data.key?(:model_class)
               model_class_name = parent_declaration_data[:model_class]
 
-              if model_class_name
-                model_class = if Object.const_defined?(model_class_name)
-                                Object.const_get(model_class_name)
-                              else
-                                Namespace.current.foobara_lookup_type!(model_class_name).target_class
-                              end
-
-                model_class.possible_errors
+              if Object.const_defined?(model_class_name)
+                Object.const_get(model_class_name)
               else
-                super
+                Namespace.current.foobara_lookup_type!(model_class_name).target_class
               end
+            elsif parent_declaration_data[:type] != expected_type_symbol
+              model_type = type_for_declaration(parent_declaration_data[:type])
+              model_type.target_class
             else
-              super
+              # simplecov:disable
+              raise "Missing :model_class in parent_declaration_data for #{parent_declaration_data}"
+              # simplecov:enable
             end
           end
         end
