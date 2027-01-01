@@ -43,7 +43,7 @@ module Foobara
       end
     end
 
-    attr_accessor :target_attribute, :owner
+    attr_accessor :target_attribute, :owner, :attempting_transition
 
     # owner is optional.  It can help with certain callbacks. It's also required if planning to use the target_attribute
     # feature
@@ -95,7 +95,16 @@ module Foobara
       conditions = { from:, transition:, to: }
 
       callback_registry.runner(**conditions).callback_data(state_machine: self, **conditions).run do
-        block.call if block_given?
+        if block_given?
+          self.attempting_transition = transition
+
+          begin
+            block.call
+          ensure
+            self.attempting_transition = nil
+          end
+        end
+
         update_current_state(**conditions)
       end
     end

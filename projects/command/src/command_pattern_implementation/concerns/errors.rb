@@ -59,12 +59,18 @@ module Foobara
 
         private
 
-        def add_error(error)
+        def add_error(error, halt: true)
           error = process_error(error)
           error_collection.add_error(error)
+
+          halt! if halt
+
+          error
         end
 
-        def add_input_error(*args, **opts)
+        def add_input_error(*args,
+                            halt: state_machine.attempting_transition == :run_execute,
+                            **opts)
           error = if args.size == 1 && opts.empty?
                     error = args[0]
 
@@ -115,18 +121,19 @@ module Foobara
                     # simplecov:enable
                   end
 
-          add_error(error)
+          add_error(error, halt:)
         end
 
         def add_subcommand_error(subcommand, error)
           error.runtime_path = [subcommand.class.full_command_symbol, *Util.array(error.runtime_path)]
           add_error(error)
-          halt!
         end
 
         def add_runtime_error(*args, halt: true, **opts)
           error = if args.size == 1 && opts.empty? && (
-            args[0].is_a?(::Class) || args[0].is_a?(Foobara::RuntimeError)
+            args[0].is_a?(::Class) ||
+              args[0].is_a?(Foobara::RuntimeError) ||
+              args[0].is_a?(Foobara::DataError)
           )
                     error = args[0]
 
@@ -134,7 +141,8 @@ module Foobara
                       error = error.new
                     end
 
-                    unless error.is_a?(Foobara::RuntimeError)
+                    if !error.is_a?(Foobara::RuntimeError) &&
+                       !error.is_a?(Foobara::DataError)
                       # simplecov:disable
                       raise ArgumentError,
                             "expected a Foobara::RuntimeError or keyword arguments to construct one"
@@ -166,12 +174,7 @@ module Foobara
                     # simplecov:enable
                   end
 
-          add_error(error)
-          if halt
-            halt!
-          else
-            error
-          end
+          add_error(error, halt:)
         end
 
         def process_error(error)
