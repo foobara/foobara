@@ -1,3 +1,8 @@
+# [0.8.4] - 2026-12-31
+
+- Add StateMachine#attempting_transition ]
+- Make it so add_runtime error can be used with DataError
+
 # [0.8.3] - 2026-12-22
 
 - Support using symbols for depends_on command names for commands that might not be loaded yet
